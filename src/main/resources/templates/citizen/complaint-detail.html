@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Complaint details | CleanSpot</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<div th:replace="~{fragments :: navigation}"></div>
+	<main class="container page-wrap narrow-page">
+		<div class="page-heading"><a class="back-link" th:href="@{/dashboard}">&larr; Back to dashboard</a><span class="eyebrow d-block mt-4">REPORT DETAILS</span><h1 th:text="${complaint.trackingCode}">Tracking ID</h1><p>Submitted <span th:text="${#temporals.format(complaint.createdAt, 'd MMMM yyyy, h:mm a')}">date</span></p></div>
+		<div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+		<div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+		<section class="content-card detail-card">
+			<div class="detail-row"><span>Status</span><span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(complaint.status.name())}" th:text="${complaint.status.label}">Pending</span></div>
+			<div class="detail-row"><span>Priority</span><strong th:text="${complaint.priority.label}">Medium</strong></div>
+			<div class="detail-row"><span>Facility</span><strong th:text="${complaint.facility.name}">Facility</strong></div>
+			<div class="detail-row"><span>Location</span><strong th:text="${complaint.facility.location}">Location</strong></div>
+			<div class="detail-row" th:if="${complaint.locationDetails != null}"><span>Specific area</span><strong th:text="${complaint.locationDetails}">Area</strong></div>
+			<div class="detail-description"><span>Description</span><p th:text="${complaint.description}">Description</p></div>
+			<div class="timeline-wrap"><h2>Status timeline</h2><ol class="status-timeline"><li><span class="timeline-marker"></span><strong>Submitted</strong><time th:text="${#temporals.format(complaint.createdAt, 'd MMM yyyy, h:mm a')}">Date</time></li><li th:each="entry : ${complaint.statusHistory}" th:if="${entry.status.name() != 'PENDING'}"><span class="timeline-marker"></span><strong th:text="${entry.status.label}">Status</strong><time th:text="${#temporals.format(entry.createdAt, 'd MMM yyyy, h:mm a')}">Date</time></li></ol><p class="text-muted small mb-0" th:if="${complaint.statusHistory.size() <= 1}">New status updates will appear here.</p></div>
+			<div class="photo-preview" th:if="${complaint.photoData != null}"><h2>Attached photograph</h2><img class="img-fluid rounded" th:src="@{/complaints/{id}/photo(id=${complaint.id})}" alt="Photograph attached to this complaint"></div>
+			<div class="photo-preview" th:if="${complaint.afterPhotoData != null}"><h2>After-cleaning photograph</h2><img class="img-fluid rounded" th:src="@{/complaints/{id}/after-photo(id=${complaint.id})}" alt="Photograph after the facility was cleaned"></div>
+			<div class="feedback-callout" th:if="${feedbackAvailable}"><div><strong>Was the issue resolved to your satisfaction?</strong><p class="mb-0">Rate the facility and share a short note to help improve future service.</p></div><a class="btn btn-primary" th:href="@{/complaints/{id}/feedback(id=${complaint.id})}">Leave feedback</a></div>
+			<div class="alert alert-success mt-3" th:if="${complaint.status.name() == 'RESOLVED' and !feedbackAvailable}">Thank you for helping improve this facility. Your feedback has been recorded, or you can return to your dashboard.</div>
+		</section>
+	</main>
+	<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

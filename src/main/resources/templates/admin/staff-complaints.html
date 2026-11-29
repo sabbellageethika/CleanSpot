@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Staff assignments | CleanSpot</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="admin-page">
+	<div th:replace="~{fragments :: navigation}"></div>
+	<div class="admin-shell"><div th:replace="~{fragments :: adminSidebar}"></div>
+		<main class="admin-content"><div class="container-fluid page-wrap">
+			<div class="page-heading"><a class="back-link" th:href="@{/admin/staff}">&larr; Back to staff</a><span class="eyebrow d-block mt-4">STAFF ASSIGNMENTS</span><h1 th:text="|${staffMember.name} — assigned complaints|">Assignments</h1><p>Review saved assignments and their current status.</p></div>
+			<section class="content-card" th:if="${!complaints.isEmpty()}"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Complaint</th><th>Citizen</th><th>Facility</th><th>Assigned on</th><th>Status</th><th></th></tr></thead><tbody><tr th:each="complaint : ${complaints}"><td><a class="tracking-link" th:href="@{/admin/complaints/{id}(id=${complaint.id})}" th:text="${complaint.trackingCode}">CS-ID</a></td><td th:text="${complaint.citizen.name}">Citizen</td><td th:text="${complaint.facility.name}">Facility</td><td th:text="${#temporals.format(complaint.createdAt, 'd MMM yyyy')}">Date</td><td><span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(complaint.status.name())}" th:text="${complaint.status.label}">Status</span></td><td><a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/complaints/{id}(id=${complaint.id})}">Open</a></td></tr></tbody></table></div></section>
+			<div class="empty-state content-card" th:if="${complaints.isEmpty()}"><strong>No complaints are assigned to this staff member.</strong><p>Assignments saved from a complaint review will appear here.</p></div>
+		</div></main>
+	</div>
+	<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

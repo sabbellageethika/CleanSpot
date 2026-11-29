@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Report an issue | CleanSpot</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+	<div th:replace="~{fragments :: navigation}"></div>
+	<main class="container page-wrap narrow-page">
+		<div class="page-heading"><a class="back-link" th:href="@{/dashboard}">&larr; Back to dashboard</a><span class="eyebrow d-block mt-4">HELP IMPROVE A SHARED SPACE</span><h1>Report a cleanliness issue</h1><p>Complete each step below. Your report will be saved and you can track its status from your dashboard.</p></div>
+		<form class="content-card form-card" th:action="@{/complaints}" th:object="${complaintForm}" method="post" enctype="multipart/form-data">
+			<div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}"><p class="mb-0" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p></div>
+			<div class="form-step"><span>STEP 1</span><h2>Choose a facility category</h2><p>Start by narrowing the list to the kind of place you visited.</p>
+				<label class="form-label" for="facilityType">Category</label><select class="form-select" id="facilityType"><option value="">All categories</option><option th:each="type : ${facilityTypes}" th:value="${type}" th:text="${type.label}">Type</option></select>
+			</div>
+			<div class="form-step"><span>STEP 2</span><h2>Select the public facility</h2>
+				<label class="form-label" for="facilityId">Facility</label><select class="form-select form-select-lg" id="facilityId" th:field="*{facilityId}" required><option value="">Choose a facility</option><option th:each="facility : ${facilities}" th:value="${facility.id}" th:attr="data-type=${facility.type}" th:text="${facility.name + ' · ' + facility.location}">Facility</option></select><div class="field-error" th:errors="*{facilityId}"></div><div class="form-text" th:if="${facilities.isEmpty()}">No public facilities are currently available. Please try again later.</div>
+			</div>
+			<div class="form-step"><span>STEP 3</span><h2>Pinpoint the location</h2><label class="form-label" for="locationDetails">Specific area or landmark <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" id="locationDetails" th:field="*{locationDetails}" maxlength="250" placeholder="For example, near the north entrance"></div>
+			<div class="form-step"><span>STEP 4</span><h2>Describe the problem</h2><label class="form-label" for="description">What needs attention?</label><textarea class="form-control" id="description" rows="5" maxlength="4000" th:field="*{description}" placeholder="Describe what you noticed..." required></textarea><div class="field-error" th:errors="*{description}"></div><div class="form-text">Be specific so the issue can be addressed quickly. Maximum 4,000 characters.</div></div>
+			<div class="form-step"><span>STEP 5</span><h2>Set a priority</h2><label class="form-label" for="priority">How urgent is it?</label><select class="form-select" id="priority" th:field="*{priority}" required><option th:each="priority : ${priorities}" th:value="${priority}" th:text="${priority.label}">Medium</option></select><div class="field-error" th:errors="*{priority}"></div><div class="form-text">Choose High only for an urgent cleanliness or hygiene concern.</div></div>
+			<div class="form-step"><span>STEP 6</span><h2>Add a photograph</h2><label class="form-label" for="photo">Photo <span class="text-muted fw-normal">(optional)</span></label><input class="form-control" id="photo" name="photo" type="file" accept="image/jpeg,image/png"><div class="form-text">JPEG or PNG, up to 5 MB. Please avoid including identifiable people.</div></div>
+			<div class="form-step"><span>STEP 7</span><h2>Review and submit</h2><p>Your report will be saved to your account. You can follow updates and add a rating after it is resolved.</p></div>
+			<div class="d-flex flex-column-reverse flex-sm-row justify-content-end gap-2"><a class="btn btn-outline-secondary" th:href="@{/dashboard}">Cancel</a><button class="btn btn-primary" type="submit" th:disabled="${facilities.isEmpty()}">Submit report</button></div>
+		</form>
+	</main>
+	<div th:replace="~{fragments :: footer}"></div>
+	<script>
+		const category = document.getElementById('facilityType');
+		const facilitySelect = document.getElementById('facilityId');
+		category.addEventListener('change', () => {
+			const selectedType = category.value;
+			for (const option of facilitySelect.options) {
+				if (option.value) option.hidden = Boolean(selectedType && option.dataset.type !== selectedType);
+			}
+			if (facilitySelect.selectedOptions[0]?.hidden) facilitySelect.value = '';
+		});
+	</script>
+</body>
+</html>
