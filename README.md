@@ -17,7 +17,9 @@ CleanSpot is a full-stack, server-rendered application for reporting and resolvi
 - **Operational visibility:** dashboards summarize complaint status, monthly submissions, facilities, citizens, and feedback.
 - **Built for local development:** MySQL for the application and an isolated in-memory H2 database for automated tests.
 
+
 ## Screenshots
+
 
 Screenshots below were captured from a local CleanSpot run. The dashboards use temporary demonstration records created during the local session.
 
